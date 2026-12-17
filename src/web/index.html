@@ -3,67 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HardTrack Solutions — Plataforma SaaS Multi-Tenant de Hardware</title>
+  <title>HardTrack Solutions — Inteligência de Preços de Hardware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body class="theme-b2c">
+<body class="theme-b2c" data-color-scheme="light">
   <!-- Top Navigation -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">HT</div>
-      <div>
-        <div class="brand-title">HardTrack Solutions</div>
-        <div class="brand-sub">SaaS Multi-Tenant · Silo JSON (TinyDB) · AuthZ HMAC-SHA256</div>
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+            <rect x="9" y="9" width="6" height="6" rx="1" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title">HardTrack <span class="brand-tag">SaaS</span></div>
+          <div class="brand-sub">Silo Físico JSON · AuthZ HMAC-SHA256</div>
+        </div>
       </div>
-    </div>
 
-    <nav class="mode-switcher" role="tablist" aria-label="Alternar perfil SaaS">
-      <button id="tab-b2c" class="mode-btn active" data-view="b2c" role="tab">
-        <span class="pill-dot dot-b2c"></span>
-        <span>
-          <strong>Tenant A · B2C</strong>
-          <small>João Silva (Gamer)</small>
-        </span>
-      </button>
-      <button id="tab-b2b" class="mode-btn" data-view="b2b" role="tab">
-        <span class="pill-dot dot-b2b"></span>
-        <span>
-          <strong>Tenant B · B2B</strong>
-          <small>Oficina TechParts</small>
-        </span>
-      </button>
-      <button id="tab-compare" class="mode-btn" data-view="compare" role="tab">
-        <span class="pill-dot dot-sec"></span>
-        <span>
-          <strong>Visão Dupla &amp; Segurança</strong>
-          <small>Isolamento + LGPD</small>
-        </span>
-      </button>
-    </nav>
+      <nav class="mode-switcher" role="tablist" aria-label="Alternar perfil multi-tenant">
+        <button id="tab-b2c" class="mode-btn active" data-view="b2c" role="tab" aria-selected="true">
+          <span class="tab-icon tab-icon-b2c" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </span>
+          <span class="tab-text">
+            <strong>Tenant A · B2C</strong>
+            <small>João Silva</small>
+          </span>
+        </button>
 
-    <div class="telemetry-bar">
-      <div class="tel-pill" id="health-pill" title="Status do Serviço API Gateway">
-        <span class="status-dot"></span>
-        <span id="health-text">Conectando...</span>
+        <button id="tab-b2b" class="mode-btn" data-view="b2b" role="tab" aria-selected="false">
+          <span class="tab-icon tab-icon-b2b" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+              <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+              <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+              <path d="M10 6h4M10 10h4M10 14h4M10 18h4" />
+            </svg>
+          </span>
+          <span class="tab-text">
+            <strong>Tenant B · B2B</strong>
+            <small>Oficina TechParts</small>
+          </span>
+        </button>
+
+        <button id="tab-compare" class="mode-btn" data-view="compare" role="tab" aria-selected="false">
+          <span class="tab-icon tab-icon-sec" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
+          <span class="tab-text">
+            <strong>Segurança &amp; Silos</strong>
+            <small>Isolamento + LGPD</small>
+          </span>
+        </button>
+      </nav>
+
+      <div class="telemetry-bar">
+        <div class="tel-pill" id="health-pill" title="Status do Serviço API Gateway">
+          <span class="status-dot" id="health-dot"></span>
+          <span id="health-text">Conectando...</span>
+        </div>
+        <div class="tel-pill tel-latency" id="latency-pill" title="Última latência medida frente ao SLO (p95 < 150ms)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+          <span>SLO &lt;150ms</span>
+          <strong id="latency-value" class="mono">— ms</strong>
+        </div>
+        <button id="btn-theme-toggle" class="icon-pill-btn" title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro">
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener">
+          <span>API Docs</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10" />
+          </svg>
+        </a>
       </div>
-      <div class="tel-pill" id="latency-pill" title="Última latência medida vs SLO (p95 < 150ms)">
-        <span>SLO &lt;150ms:</span>
-        <strong id="latency-value">— ms</strong>
-      </div>
-      <a class="docs-link" href="/docs" target="_blank" rel="noopener">Swagger API ↗</a>
     </div>
   </header>
 
   <!-- Main Workspace -->
   <main class="container">
-    <!-- Custom Tenant Banner (shown when viewing a newly created tenant) -->
+    <!-- Custom Tenant Banner -->
     <div id="custom-tenant-bar" class="custom-banner hidden">
-      <div>
-        <span class="badge badge-info">Tenant Personalizado Ativo</span>
+      <div class="custom-banner-info">
+        <span class="badge badge-sec">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Tenant Personalizado Ativo
+        </span>
         <strong id="custom-tenant-label"></strong>
       </div>
       <div class="banner-actions">
-        <button id="btn-purge-custom" class="btn btn-danger btn-sm">🗑️ Expurgo LGPD (Art. 18)</button>
+        <button id="btn-export-custom" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Portabilidade JSON
+        </button>
+        <button id="btn-purge-custom" class="btn btn-danger btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          Expurgo LGPD (Art. 18)
+        </button>
         <button id="btn-back-default" class="btn btn-ghost btn-sm">Voltar aos Perfis Demo</button>
       </div>
     </div>
@@ -73,52 +130,73 @@
       <div class="hero-card hero-b2c">
         <div class="hero-left">
           <div class="hero-badges">
-            <span class="badge badge-b2c">PERFIL B2C · CONSUMIDOR FINAL / GAMER</span>
-            <span class="badge badge-outline" id="b2c-plan-badge">Plano Freemium · Até 5 URLs</span>
-            <span class="badge badge-sec" id="b2c-silo-badge">Silo: tenant_joao_b2c.json (0o600)</span>
+            <span class="badge badge-b2c">Perfil B2C · Consumidor Final</span>
+            <span class="badge badge-neutral" id="b2c-plan-badge">Plano Freemium · Até 5 URLs</span>
+            <span class="badge badge-mono" id="b2c-silo-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>tenant_joao_b2c.json (0o600)</span>
+            </span>
           </div>
           <h1 id="b2c-tenant-name">João Silva (Gamer / B2C)</h1>
           <p class="hero-desc">
-            Monitoramento pessoal de componentes para upgrade de PC com alertas instantâneos no smartphone via Telegram e link direto de oferta.
+            Acompanhe componentes de hardware para upgrade pessoal com alertas push instantâneos no Telegram e link direto de oferta.
           </p>
           <div class="quota-box">
             <div class="quota-header">
-              <span>Cota do Plano B2C</span>
-              <strong id="b2c-quota-text">0 / 5 URLs</strong>
+              <span>Utilização da Cota B2C</span>
+              <strong id="b2c-quota-text" class="mono">0 / 5 URLs</strong>
             </div>
             <div class="progress-track">
               <div class="progress-fill fill-b2c" id="b2c-quota-bar" style="width: 0%"></div>
             </div>
           </div>
         </div>
+
         <div class="hero-right">
-          <div class="mini-stat">
-            <span>Chat ID Telegram</span>
-            <strong id="b2c-chat-id">11223344</strong>
-          </div>
-          <div class="mini-stat">
-            <span>Alertas Recebidos</span>
-            <strong id="b2c-alerts-count">0</strong>
-          </div>
-          <div class="mini-stat">
-            <span>Tamanho do Silo</span>
-            <strong id="b2c-silo-size">0 KB</strong>
+          <div class="mini-stats-grid">
+            <div class="mini-stat">
+              <span>Chat ID Telegram</span>
+              <strong id="b2c-chat-id" class="mono">11223344</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Alertas Enviados</span>
+              <strong id="b2c-alerts-count" class="mono">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Tamanho do Silo</span>
+              <strong id="b2c-silo-size" class="mono">0 KB</strong>
+            </div>
           </div>
           <div class="hero-cta-group">
-            <button class="btn btn-primary" id="btn-b2c-scan">⚡ Rodar Varredura Agora</button>
-            <button class="btn btn-secondary" id="btn-b2c-add">+ Monitorar Peça</button>
+            <button class="btn btn-primary" id="btn-b2c-scan">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Rodar Varredura
+            </button>
+            <button class="btn btn-secondary" id="btn-b2c-add">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
+              Monitorar Peça
+            </button>
+            <button class="btn btn-ghost" id="btn-b2c-export" title="Exportar todos os seus dados (LGPD Art. 18, V)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              LGPD JSON
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Monitored Components Grid (B2C Card View) -->
+      <!-- Monitored Components Grid (B2C) -->
       <div class="section-header">
-        <div>
-          <h2>🎮 Minhas Peças Monitoradas</h2>
-          <p class="muted">Isolamento estrito: exibindo apenas itens gravados no silo físico deste cliente B2C.</p>
+        <div class="section-title-group">
+          <div class="section-icon icon-b2c" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+          </div>
+          <div>
+            <h2>Componentes Monitorados</h2>
+            <p class="muted">Isolamento físico estrito: exibindo apenas registros do silo exclusivo deste tenant B2C.</p>
+          </div>
         </div>
         <div class="quick-presets">
-          <span class="muted">Presets rápidos:</span>
+          <span class="preset-label">Presets:</span>
           <button class="chip" data-preset="b2c" data-name="GeForce RTX 4070 Super 12GB" data-url="mock://kabum.com.br/rtx4070super?price=3899.00" data-target="4000">+ RTX 4070 Super</button>
           <button class="chip" data-preset="b2c" data-name="AMD Ryzen 5 7600 AM5" data-url="mock://pichau.com.br/ryzen57600?price=1299.00" data-target="1250">+ Ryzen 5 7600</button>
           <button class="chip" data-preset="b2c" data-name="Memória DDR5 32GB 6000MHz" data-url="mock://terabyte.com.br/ddr5-32gb?price=699.90" data-target="750">+ DDR5 32GB</button>
@@ -131,18 +209,24 @@
       <div class="two-col-grid">
         <div class="panel">
           <div class="panel-header">
-            <h3>📈 Histórico de Cotações (Silo B2C)</h3>
-            <span class="muted" id="b2c-history-count">0 leituras</span>
+            <div class="panel-title-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <h3>Histórico de Cotações</h3>
+            </div>
+            <span class="badge badge-neutral mono" id="b2c-history-count">0 leituras</span>
           </div>
           <div id="b2c-chart" class="chart-box"></div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <h3>📲 Último Alerta Push no Telegram</h3>
+            <div class="panel-title-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <h3>Último Alerta Push (Telegram)</h3>
+            </div>
             <span class="badge badge-success">Canal Ativo · &lt;800ms</span>
           </div>
-          <div id="b2c-telegram-preview" class="telegram-phone"></div>
+          <div id="b2c-telegram-preview" class="telegram-surface"></div>
         </div>
       </div>
     </section>
@@ -152,27 +236,31 @@
       <div class="hero-card hero-b2b">
         <div class="hero-left">
           <div class="hero-badges">
-            <span class="badge badge-b2b">PERFIL B2B · OFICINA / MONTADORA LOCAL</span>
-            <span class="badge badge-outline" id="b2b-plan-badge">Plano B2B Pro · Até 50 URLs · Fila 15min</span>
-            <span class="badge badge-sec" id="b2b-silo-badge">Silo: tenant_techparts_b2b.json (0o600)</span>
+            <span class="badge badge-b2b">Perfil B2B · Oficina &amp; Montadora</span>
+            <span class="badge badge-neutral" id="b2b-plan-badge">Plano B2B Pro · Até 50 URLs · Ciclo 30 min</span>
+            <span class="badge badge-mono" id="b2b-silo-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>tenant_techparts_b2b.json (0o600)</span>
+            </span>
           </div>
           <h1 id="b2b-tenant-name">Oficina TechParts (Montadora / B2B)</h1>
           <p class="hero-desc">
-            Central de compras e reposição de estoque em lote: acompanhe margens de revenda, simule lotes de montagem e exporte o histórico cronológico para auditoria.
+            Central de compras e reposição de estoque em lote: controle margens de revenda, simule compras em volume e exporte auditorias CSV/JSON.
           </p>
           <div class="quota-box">
             <div class="quota-header">
               <span>Cota Corporativa B2B Pro</span>
-              <strong id="b2b-quota-text">0 / 50 URLs</strong>
+              <strong id="b2b-quota-text" class="mono">0 / 50 URLs</strong>
             </div>
             <div class="progress-track">
               <div class="progress-fill fill-b2b" id="b2b-quota-bar" style="width: 0%"></div>
             </div>
           </div>
         </div>
+
         <div class="hero-right">
           <div class="batch-selector">
-            <label for="b2b-batch-qty">Simulador de Lote:</label>
+            <label for="b2b-batch-qty">Simulador de Lote</label>
             <select id="b2b-batch-qty">
               <option value="5">5 unidades / peça</option>
               <option value="10" selected>10 unidades / peça</option>
@@ -180,9 +268,22 @@
             </select>
           </div>
           <div class="hero-cta-group">
-            <button class="btn btn-b2b" id="btn-b2b-scan">⚡ Varredura em Lote</button>
-            <button class="btn btn-secondary" id="btn-b2b-add">+ Novo Item Estoque</button>
-            <button class="btn btn-ghost" id="btn-b2b-csv">📥 Exportar CSV</button>
+            <button class="btn btn-b2b" id="btn-b2b-scan">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Varredura em Lote
+            </button>
+            <button class="btn btn-secondary" id="btn-b2b-add">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
+              Novo Item
+            </button>
+            <button class="btn btn-ghost" id="btn-b2b-csv">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              CSV
+            </button>
+            <button class="btn btn-ghost" id="btn-b2b-export" title="Exportar pacote completo LGPD (Art. 18, V)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              LGPD JSON
+            </button>
           </div>
         </div>
       </div>
@@ -190,24 +291,47 @@
       <!-- B2B KPI Strip -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">Componentes Monitorados</span>
-          <strong class="kpi-value" id="b2b-kpi-targets">0</strong>
-          <small class="muted">Limite: 50 URLs simultâneas</small>
+          <div class="kpi-top">
+            <span class="kpi-label">Componentes Monitorados</span>
+            <span class="kpi-icon kpi-icon-neutral">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value mono" id="b2b-kpi-targets">0</strong>
+          <small class="muted">Limite contratado: 50 URLs</small>
         </div>
+
         <div class="kpi-card">
-          <span class="kpi-label">Oportunidades p/ Compra</span>
-          <strong class="kpi-value text-success" id="b2b-kpi-hits">0</strong>
+          <div class="kpi-top">
+            <span class="kpi-label">Oportunidades de Compra</span>
+            <span class="kpi-icon kpi-icon-success">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value mono text-success" id="b2b-kpi-hits">0</strong>
           <small class="muted">Cotação &le; Preço-Alvo</small>
         </div>
+
         <div class="kpi-card">
-          <span class="kpi-label">Economia Projetada no Lote</span>
-          <strong class="kpi-value text-amber" id="b2b-kpi-savings">R$ 0,00</strong>
+          <div class="kpi-top">
+            <span class="kpi-label">Economia Projetada no Lote</span>
+            <span class="kpi-icon kpi-icon-b2b">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value mono text-b2b" id="b2b-kpi-savings">R$ 0,00</strong>
           <small class="muted" id="b2b-kpi-batch-label">Calculado para lote de 10 un.</small>
         </div>
+
         <div class="kpi-card">
-          <span class="kpi-label">Silo &amp; Auditoria</span>
-          <strong class="kpi-value" id="b2b-kpi-alerts">0 alertas</strong>
-          <small class="muted" id="b2b-kpi-size">0 KB · chmod 0o600</small>
+          <div class="kpi-top">
+            <span class="kpi-label">Silo &amp; Auditoria</span>
+            <span class="kpi-icon kpi-icon-neutral">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value mono" id="b2b-kpi-alerts">0 alertas</strong>
+          <small class="muted mono" id="b2b-kpi-size">0 KB · chmod 0o600</small>
         </div>
       </div>
 
@@ -215,8 +339,8 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2>🏭 Painel de Reposição de Estoque (B2B)</h2>
-            <p class="muted">Tabela operacional exclusiva da Oficina TechParts com cálculo de margem de compra.</p>
+            <h2>Painel de Reposição de Estoque (B2B)</h2>
+            <p class="muted">Tabela operacional exclusiva da Oficina TechParts com cálculo de economia por lote.</p>
           </div>
           <div class="quick-presets">
             <button class="chip" data-preset="b2b" data-name="Placa-Mãe B650M AM5 Wi-Fi" data-url="mock://kabum.com.br/b650m?price=980.00" data-target="1050">+ B650M AM5</button>
@@ -228,13 +352,13 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Componente de Hardware</th>
-                <th>Loja / Fonte</th>
+                <th>Componente</th>
+                <th>Loja / Origem</th>
                 <th>Cotação Atual</th>
                 <th>Meta B2B</th>
                 <th>Economia Lote</th>
                 <th>Status</th>
-                <th>Ações</th>
+                <th class="th-right">Ações</th>
               </tr>
             </thead>
             <tbody id="b2b-table-body"></tbody>
@@ -245,15 +369,22 @@
       <div class="two-col-grid">
         <div class="panel">
           <div class="panel-header">
-            <h3>📊 Evolução de Preços de Estoque</h3>
-            <span class="muted" id="b2b-history-count">0 registros</span>
+            <div class="panel-title-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <h3>Evolução de Preços de Estoque</h3>
+            </div>
+            <span class="badge badge-neutral mono" id="b2b-history-count">0 registros</span>
           </div>
           <div id="b2b-chart" class="chart-box"></div>
         </div>
+
         <div class="panel">
           <div class="panel-header">
-            <h3>📋 Auditoria de Alertas B2B</h3>
-            <span class="badge badge-b2b">Chat ID: <span id="b2b-chat-id">99887766</span></span>
+            <div class="panel-title-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <h3>Auditoria de Alertas B2B</h3>
+            </div>
+            <span class="badge badge-b2b mono">Chat ID: <span id="b2b-chat-id">99887766</span></span>
           </div>
           <div id="b2b-alerts-list" class="alerts-feed"></div>
         </div>
@@ -265,16 +396,24 @@
       <div class="hero-card hero-sec">
         <div class="hero-left">
           <div class="hero-badges">
-            <span class="badge badge-sec">PROVA AO VIVO · ETAPA 3 (QUALIDADE &amp; SEGURANÇA)</span>
-            <span class="badge badge-outline">Silo Físico + HMAC-SHA256 + Anti-SSRF + LGPD Art. 18</span>
+            <span class="badge badge-sec">Governança &amp; Prova ao Vivo · Etapa 4</span>
+            <span class="badge badge-neutral">Silo Físico + HMAC Fail-Closed + Anti-SSRF + LGPD Art. 18</span>
           </div>
-          <h1>Visão Multi-Tenant Lado a Lado &amp; Laboratório de Segurança</h1>
+          <h1>Isolamento Multi-Tenant &amp; Laboratório de Segurança</h1>
           <p class="hero-desc">
-            Compare simultaneamente os dois perfis do SaaS em seus silos físicos independentes e execute ataques simulados contra a API real para comprovar o bloqueio de vazamento entre tenants.
+            Inspecione os dois silos lado a lado, execute chamadas HTTP maliciosas contra a API real e valide o tratamento de erros e direitos LGPD ao vivo.
           </p>
         </div>
-        <div class="hero-right">
-          <button class="btn btn-primary" id="btn-refresh-compare">🔄 Atualizar Ambos os Silos</button>
+        <div class="hero-right hero-right-compact">
+          <div class="econ-chip">
+            <span>Unit Economics (50 tenants)</span>
+            <strong class="mono">R$ 0,92 / tenant / mês</strong>
+            <small>B2C R$ 0,30 · B2B R$ 3,40 · Break-even: 1 B2B</small>
+          </div>
+          <button class="btn btn-primary" id="btn-refresh-compare">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            Sincronizar Ambos os Silos
+          </button>
         </div>
       </div>
 
@@ -283,26 +422,32 @@
         <div class="panel compare-panel compare-b2c">
           <div class="panel-header">
             <div>
-              <span class="badge badge-b2c">TENANT A · B2C GAMER</span>
-              <h3 id="cmp-b2c-title">joao_b2c</h3>
+              <span class="badge badge-b2c">Tenant A · B2C</span>
+              <h3 id="cmp-b2c-title" style="margin-top: 6px;">joao_b2c</h3>
             </div>
-            <button class="btn btn-ghost btn-sm" onclick="switchView('b2c')">Abrir Painel B2C →</button>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('b2c')">
+              Abrir Painel B2C
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
           </div>
           <div id="cmp-b2c-meta" class="silo-meta-box"></div>
-          <h4>Componentes Isolados no Silo A:</h4>
+          <h4 class="sub-heading">Componentes Isolados no Silo A</h4>
           <ul id="cmp-b2c-items" class="clean-list"></ul>
         </div>
 
         <div class="panel compare-panel compare-b2b">
           <div class="panel-header">
             <div>
-              <span class="badge badge-b2b">TENANT B · B2B OFICINA</span>
-              <h3 id="cmp-b2b-title">techparts_b2b</h3>
+              <span class="badge badge-b2b">Tenant B · B2B</span>
+              <h3 id="cmp-b2b-title" style="margin-top: 6px;">techparts_b2b</h3>
             </div>
-            <button class="btn btn-ghost btn-sm" onclick="switchView('b2b')">Abrir Painel B2B →</button>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('b2b')">
+              Abrir Painel B2B
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
           </div>
           <div id="cmp-b2b-meta" class="silo-meta-box"></div>
-          <h4>Componentes Isolados no Silo B:</h4>
+          <h4 class="sub-heading">Componentes Isolados no Silo B</h4>
           <ul id="cmp-b2b-items" class="clean-list"></ul>
         </div>
       </div>
@@ -310,50 +455,69 @@
       <!-- Interactive Security Probe Lab -->
       <div class="panel">
         <div class="panel-header">
-          <div>
-            <h2>🛡️ Laboratório Interativo de Segurança &amp; Isolamento (Chamadas Reais HTTP)</h2>
-            <p class="muted">Cada botão envia uma requisição maliciosa real à API FastAPI e exibe o código HTTP e o payload de bloqueio.</p>
+          <div class="panel-title-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <div>
+              <h2>Laboratório Interativo de Segurança &amp; Cenários de Erro (HTTP Real)</h2>
+              <p class="muted">Cada sonda dispara uma chamada real à API FastAPI e exibe o status HTTP, latência e payload de defesa.</p>
+            </div>
           </div>
         </div>
+
         <div class="probe-grid">
           <button class="probe-btn" id="probe-idor">
+            <span class="probe-code">HTTP 403</span>
             <strong>1. Invasão Cross-Tenant (IDOR)</strong>
-            <span>Token de <code>joao_b2c</code> → <code>GET /tenants/techparts_b2b/targets</code></span>
-            <small>Esperado: HTTP 403 Forbidden</small>
+            <span>Token <code>joao_b2c</code> → <code>GET /tenants/techparts_b2b/targets</code></span>
           </button>
           <button class="probe-btn" id="probe-spoof">
+            <span class="probe-code">HTTP 403</span>
             <strong>2. Header Spoofing (X-Tenant-ID)</strong>
-            <span>Token de <code>joao_b2c</code> + header forjado <code>techparts_b2b</code></span>
-            <small>Esperado: HTTP 403 Forbidden</small>
+            <span>Token <code>joao_b2c</code> + header forjado <code>techparts_b2b</code></span>
           </button>
           <button class="probe-btn" id="probe-noauth">
+            <span class="probe-code">HTTP 401</span>
             <strong>3. Acesso Sem Autenticação</strong>
             <span><code>GET /tenants/joao_b2c/targets</code> sem Bearer Token</span>
-            <small>Esperado: HTTP 401 Unauthorized</small>
           </button>
           <button class="probe-btn" id="probe-ssrf">
+            <span class="probe-code">HTTP 422</span>
             <strong>4. Ataque SSRF (Cloud Metadata)</strong>
-            <span><code>POST /targets</code> com <code>http://169.254.169.254/latest/meta-data/</code></span>
-            <small>Esperado: HTTP 422 Bloqueado</small>
+            <span><code>POST /targets</code> com <code>169.254.169.254/latest/meta-data/</code></span>
           </button>
           <button class="probe-btn" id="probe-traversal">
+            <span class="probe-code">HTTP 400</span>
             <strong>5. Path Traversal no Silo</strong>
             <span><code>POST /tenants</code> com <code>tenant_id: "../etc/passwd"</code></span>
-            <small>Esperado: HTTP 400 Bad Request</small>
+          </button>
+          <button class="probe-btn" id="probe-export-idor">
+            <span class="probe-code">HTTP 403</span>
+            <strong>6. Vazamento via Export LGPD</strong>
+            <span>Token <code>joao_b2c</code> → <code>GET /tenants/techparts_b2b/export</code></span>
           </button>
         </div>
+
         <div class="terminal-box" id="probe-output">
-          <div class="terminal-head">Saída HTTP em Tempo Real (clique em qualquer teste acima)</div>
-          <pre id="probe-log">Aguardando execução de teste de segurança...</pre>
+          <div class="terminal-head">
+            <div class="terminal-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>Console de Resposta HTTP em Tempo Real</span>
+            </div>
+            <span class="mono" id="probe-status-pill">Pronto</span>
+          </div>
+          <pre id="probe-log">Selecione qualquer cenário acima para disparar uma requisição real contra a API FastAPI.</pre>
         </div>
       </div>
 
       <!-- Onboarding New Tenant & LGPD Purge -->
       <div class="panel">
         <div class="panel-header">
-          <div>
-            <h2>👤 Onboarding de Novo Tenant &amp; Expurgo LGPD (Art. 18)</h2>
-            <p class="muted">Crie um novo cliente B2C ou B2B, gere seu silo físico <code>tenant_&lt;id&gt;.json</code> + token Bearer e teste o expurgo atômico.</p>
+          <div class="panel-title-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <div>
+              <h2>Onboarding de Novo Tenant &amp; Ciclo de Vida LGPD</h2>
+              <p class="muted">Provisione um novo silo físico <code>tenant_&lt;id&gt;.json</code> com token HMAC-SHA256, teste portabilidade JSON e execute o expurgo atômico.</p>
+            </div>
           </div>
         </div>
         <form id="form-new-tenant" class="inline-form">
@@ -366,9 +530,9 @@
             <input id="nt-nome" type="text" placeholder="ex: Alfa Hardware Ltda" required minlength="2" />
           </div>
           <div class="field">
-            <label for="nt-tipo">Tipo de Usuário SaaS</label>
+            <label for="nt-tipo">Plano / Perfil SaaS</label>
             <select id="nt-tipo">
-              <option value="B2C_ENTUSIASTA">B2C — Consumidor Final / Gamer (5 URLs)</option>
+              <option value="B2C_ENTUSIASTA">B2C — Consumidor Final (5 URLs)</option>
               <option value="B2B_OFICINA">B2B — Oficina / Montadora (50 URLs)</option>
             </select>
           </div>
@@ -377,7 +541,10 @@
             <input id="nt-chat" type="text" placeholder="ex: 55443322" required minlength="3" />
           </div>
           <div class="field field-btn">
-            <button type="submit" class="btn btn-primary">+ Criar Tenant &amp; Abrir Painel</button>
+            <button type="submit" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14"/></svg>
+              Provisionar Silo
+            </button>
           </div>
         </form>
       </div>
@@ -385,22 +552,24 @@
   </main>
 
   <!-- Modal: Add / Edit Hardware Component -->
-  <div id="modal-target" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="modal-target" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="modal-title">Cadastrar Componente Monitorado</h3>
-        <button class="icon-btn" id="modal-close" aria-label="Fechar">✕</button>
+        <button class="icon-btn" id="modal-close" aria-label="Fechar modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <form id="form-target" class="modal-form">
         <input type="hidden" id="ft-mode" value="create" />
         <input type="hidden" id="ft-id" value="" />
         <div class="field">
-          <label for="ft-name">Nome do Componente de Hardware</label>
+          <label for="ft-name">Nome do Componente</label>
           <input id="ft-name" type="text" placeholder="ex: GeForce RTX 4070 Ti Super 16GB" required minlength="2" />
         </div>
         <div class="field">
-          <label for="ft-url">URL da Loja (aceita https:// ou mock://loja/item?price=2199.00)</label>
+          <label for="ft-url">URL do E-commerce (https:// ou mock://loja/item?price=2199.00)</label>
           <input id="ft-url" type="text" placeholder="mock://kabum.com.br/rtx4070?price=3799.00" required />
         </div>
         <div class="field">
@@ -415,8 +584,28 @@
     </div>
   </div>
 
+  <!-- Modal: Confirmação de Expurgo LGPD -->
+  <div id="modal-confirm-purge" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="purge-modal-title">
+    <div class="modal-backdrop" id="purge-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="purge-modal-title">Confirmar Expurgo Atômico (LGPD Art. 18)</h3>
+        <button class="icon-btn" id="purge-close" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc" id="purge-desc">
+        Esta ação removerá definitivamente o arquivo físico do silo no sistema de arquivos. Todos os componentes, histórico e alertas deste tenant serão eliminados sem afetar outros clientes.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="purge-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger-solid" id="purge-confirm">Excluir Silo Definitivamente</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="/static/app.js"></script>
 </body>

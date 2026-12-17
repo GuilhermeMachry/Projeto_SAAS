@@ -1,5 +1,6 @@
 """Ponto de entrada do Serviço 01: API REST Gateway (FastAPI) + Interface Web Nativa."""
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,19 +8,28 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.routes import monitors, tenants
-from src.core.config import CORS_ALLOWED_ORIGINS
+from src.core.config import CORS_ALLOWED_ORIGINS, validate_security_config
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Garante boot Fail-Closed: recusa subir a API se HARDTRACK_SECRET_KEY não estiver definida."""
+    validate_security_config()
+    yield
+
 
 app = FastAPI(
     title="HardTrack Solutions — API Multi-Tenant",
     description=(
         "Serviço REST Gateway da plataforma SaaS de monitoramento de hardware. "
-        "Gerencia o ciclo de vida dos tenants, autenticação/autorização HMAC-SHA256, "
-        "cadastros de componentes monitorados e histórico com isolamento físico em silos TinyDB "
-        "e conformidade com a LGPD."
+        "Gerencia o ciclo de vida dos tenants, autenticação/autorização HMAC-SHA256 (Fail-Closed), "
+        "cadastros de componentes monitorados, portabilidade/expurgo LGPD (Art. 18) e histórico "
+        "com isolamento físico em silos TinyDB."
     ),
-    version="1.1.0",
+    version="1.2.0",
+    lifespan=lifespan,
 )
 
 # CORS restrito a origens confiáveis (corrige achado de segurança wildcard '*' + credentials)
@@ -59,9 +69,10 @@ def healthcheck():
     return {
         "status": "healthy",
         "service": "hardtrack-api",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "tenancy_model": "silo-json-tinydb",
         "authz": "hmac-sha256-bearer",
+        "fail_closed_hmac": True,
     }
 
 

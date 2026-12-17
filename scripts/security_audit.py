@@ -72,14 +72,28 @@ def check_dependencies_pinned() -> list[str]:
     return issues
 
 
+def check_fail_closed_secret() -> list[str]:
+    issues = []
+    config_py = (ROOT / "src" / "core" / "config.py").read_text(encoding="utf-8")
+    if "dev-only-hardtrack-hmac-secret" in config_py:
+        issues.append("[SECRET] Fallback inseguro de desenvolvimento ainda presente em src/core/config.py")
+    if "validate_security_config" not in config_py:
+        issues.append("[SECRET] Função validate_security_config() (Fail-Closed) ausente em src/core/config.py")
+    main_py = (ROOT / "src" / "api" / "main.py").read_text(encoding="utf-8")
+    if "validate_security_config()" not in main_py:
+        issues.append("[SECRET] Validação Fail-Closed de HARDTRACK_SECRET_KEY não conectada ao boot da API")
+    return issues
+
+
 def main() -> int:
     print("=" * 72)
-    print("  HardTrack Solutions — Auditoria Automatizada de Segurança (Etapa 3.5)")
+    print("  HardTrack Solutions — Auditoria Automatizada de Segurança (Etapa 4)")
     print("=" * 72)
 
     all_issues = []
     checks = [
         ("Varredura de Secrets e .env", check_secrets),
+        ("Boot Fail-Closed de HARDTRACK_SECRET_KEY", check_fail_closed_secret),
         ("Hardening de CORS", check_cors_hardening),
         ("Cobertura de AuthZ por Tenant", check_authz_coverage),
         ("Fixação de Dependências (requirements.txt)", check_dependencies_pinned),

@@ -108,6 +108,11 @@ class WorkerRunner:
                 stats["falhas"] += 1
                 logger.error(f"[Worker] Falha ao processar componente {target.id} do tenant {tenant_id}: {exc}")
 
+        # Política LGPD de retenção cronológica (expurgo automático de histórico > 90 dias)
+        purged = self.storage.purge_expired_history(tenant_id)
+        if purged > 0:
+            logger.info(f"[Worker] Retenção LGPD: {purged} registro(s) expirado(s) removido(s) de '{tenant_id}'.")
+
         stats["duracao_segundos"] = round(time.time() - start_time, 3)
         return stats
 

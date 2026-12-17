@@ -10,6 +10,7 @@ from src.core.models import (
     SiloInfoResponse,
     TenantAuthResponse,
     TenantCreate,
+    TenantExportResponse,
     TenantResponse,
     TokenRequest,
 )
@@ -43,7 +44,7 @@ def issue_tenant_token(data: TokenRequest):
     token = create_tenant_token(
         tenant_id=tenant.tenant_id,
         tipo=tenant.tipo.value,
-        secret_key=core_config.HARDTRACK_SECRET_KEY,
+        secret_key=core_config.get_hmac_secret_key(),
     )
     return TenantAuthResponse(**tenant.model_dump(), access_token=token)
 
@@ -65,10 +66,11 @@ def create_tenant(
     para evitar sequestro de conta (Tenant Hijacking).
     """
     try:
+        secret_key = core_config.get_hmac_secret_key()
         existing = storage.get_tenant(data.tenant_id)
         if existing is not None:
             token = extract_token(authorization=authorization, x_tenant_token=x_tenant_token)
-            payload = verify_tenant_token(token, secret_key=core_config.HARDTRACK_SECRET_KEY) if token else None
+            payload = verify_tenant_token(token, secret_key=secret_key) if token else None
             owns_token = payload is not None and payload.get("sub") == existing.tenant_id
             matches_chat_id = hmac.compare_digest(existing.telegram_chat_id, data.telegram_chat_id)
             if not (owns_token or matches_chat_id):
@@ -81,7 +83,7 @@ def create_tenant(
         token = create_tenant_token(
             tenant_id=tenant.tenant_id,
             tipo=tenant.tipo.value,
-            secret_key=core_config.HARDTRACK_SECRET_KEY,
+            secret_key=secret_key,
         )
         return TenantAuthResponse(**tenant.model_dump(), access_token=token)
     except ValueError as exc:
@@ -138,6 +140,28 @@ def get_tenant_silo_info(
                 detail=f"Silo do tenant '{tenant_id}' não encontrado.",
             )
         return info
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.get(
+    "/{tenant_id}/export",
+    response_model=TenantExportResponse,
+    summary="Portabilidade integral dos dados do titular (LGPD Art. 18, V)",
+)
+def export_tenant_data(
+    tenant_id: str,
+    _auth: Dict[str, Any] = Depends(require_tenant_access),
+):
+    """Exporta em JSON estruturado todos os dados mantidos no silo exclusivo do titular."""
+    try:
+        exported = storage.export_tenant_data(tenant_id)
+        if not exported:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Silo do tenant '{tenant_id}' não encontrado para exportação.",
+            )
+        return exported
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 

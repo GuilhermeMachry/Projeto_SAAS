@@ -13,9 +13,9 @@ from urllib.parse import urlparse
 
 from src.core.config import (
     ALLOW_MOCK_URLS,
-    HARDTRACK_SECRET_KEY,
     RATE_LIMIT_RPM,
     TOKEN_TTL_SECONDS,
+    get_hmac_secret_key,
 )
 
 
@@ -35,7 +35,10 @@ def create_tenant_token(
     secret_key: Optional[str] = None,
 ) -> str:
     """Emite um token JWT-like (HS256) vinculado estritamente ao tenant_id."""
-    key = (secret_key or HARDTRACK_SECRET_KEY).encode("utf-8")
+    resolved_key = secret_key if secret_key is not None else get_hmac_secret_key()
+    if not resolved_key:
+        raise RuntimeError("Chave HMAC-SHA256 ausente para assinatura de token.")
+    key = resolved_key.encode("utf-8")
     now = int(time.time())
 
     header = {"alg": "HS256", "typ": "JWT"}
@@ -69,7 +72,10 @@ def verify_tenant_token(
         return None
 
     header_b64, payload_b64, sig_b64 = parts
-    key = (secret_key or HARDTRACK_SECRET_KEY).encode("utf-8")
+    resolved_key = secret_key if secret_key is not None else get_hmac_secret_key()
+    if not resolved_key:
+        return None
+    key = resolved_key.encode("utf-8")
 
     try:
         signing_input = f"{header_b64}.{payload_b64}".encode("ascii")

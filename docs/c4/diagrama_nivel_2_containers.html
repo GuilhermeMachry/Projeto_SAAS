@@ -3,45 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diagrama de Containers (Nível 2 - Modelo C4)</title>
+  <title>Diagrama de Containers (Nível 2 - Modelo C4) — HardTrack Solutions</title>
   <style>
-    /* Reset & Variáveis */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg-canvas: radial-gradient(circle at 50% 40%, #f8fafc 0%, #edf2f7 100%);
+      --bg-canvas: #f4f6f9;
       --card-bg: #ffffff;
-      --navy-900: #0f172a;
-      --navy-800: #1e293b;
-      --navy-700: #334155;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-light: #e2e8f0;
-      --shadow-slide: 0 20px 30px -10px rgba(15, 23, 42, 0.07), 0 10px 15px -5px rgba(15, 23, 42, 0.04);
-      --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      
-      /* Cores Temáticas dos Containers */
-      --c-react: #0284c7;
-      --c-react-bg: #f0f9ff;
-      --c-react-border: #bae6fd;
-      
-      --c-fastapi: #0d9488;
-      --c-fastapi-bg: #f0fdfa;
-      --c-fastapi-border: #99f6e4;
-      
-      --c-postgres: #4f46e5;
-      --c-postgres-bg: #eef2ff;
-      --c-postgres-border: #c7d2fe;
-      
-      --c-redis: #e11d48;
-      --c-redis-bg: #fff1f2;
-      --c-redis-border: #fecdd3;
+      --ink-900: #111827;
+      --ink-700: #374151;
+      --ink-500: #6b7280;
+      --border: #e5e7eb;
+      --c-web: #3b5bdb;
+      --c-web-bg: #eef2ff;
+      --c-web-bd: #c7d2fe;
+      --c-api: #0f766e;
+      --c-api-bg: #f0fdfa;
+      --c-api-bd: #99f6e4;
+      --c-silo: #6d28d9;
+      --c-silo-bg: #f5f3ff;
+      --c-silo-bd: #ddd6fe;
+      --c-worker: #b45309;
+      --c-worker-bg: #fffbeb;
+      --c-worker-bd: #fde68a;
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-
     body {
       font-family: var(--font-family);
       background: var(--bg-canvas);
@@ -49,495 +34,271 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 30px 20px;
-      color: var(--text-main);
-      overflow-x: hidden;
+      padding: 28px 20px;
+      color: var(--ink-900);
     }
-
-    /* Card Principal do Slide */
     .slide-card {
       background: var(--card-bg);
       width: 100%;
-      max-width: 1140px;
+      max-width: 1160px;
       border-radius: 24px;
-      box-shadow: var(--shadow-slide);
-      border: 1px solid var(--border-light);
-      padding: 36px 44px 32px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04), 0 16px 40px -12px rgba(16, 24, 40, 0.08);
+      border: 1px solid var(--border);
+      padding: 36px 44px 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      position: relative;
     }
-
-    /* Cabeçalho */
-    .header {
-      width: 100%;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
+    .header { width: 100%; text-align: center; margin-bottom: 12px; }
     .badge-c4 {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: #eff6ff;
-      color: #1d4ed8;
+      gap: 7px;
+      background: #eef2ff;
+      color: #3730a3;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      padding: 4px 14px;
-      border-radius: 9999px;
-      border: 1px solid #bfdbfe;
-      margin-bottom: 8px;
+      letter-spacing: 0.9px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+      margin-bottom: 10px;
     }
-
     .badge-c4::before {
       content: "";
       width: 6px;
       height: 6px;
-      background-color: #2563eb;
+      background-color: var(--c-web);
       border-radius: 50%;
     }
+    .title { font-size: 25px; font-weight: 800; color: var(--ink-900); letter-spacing: -0.025em; }
+    .subtitle { font-size: 14px; color: var(--ink-500); margin-top: 5px; }
+    .diagram-container { width: 100%; max-width: 1060px; margin: 10px 0 18px; }
+    svg { width: 100%; height: auto; display: block; user-select: none; }
+    .box-title { font-family: var(--font-family); font-size: 14px; font-weight: 800; fill: #111827; text-anchor: middle; }
+    .box-tech { font-family: var(--font-family); font-size: 11.5px; font-weight: 700; text-anchor: middle; }
+    .box-type { font-family: var(--font-family); font-size: 9.5px; font-weight: 600; fill: #6b7280; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.7px; }
+    .edge-label { font-family: var(--font-family); font-size: 10.5px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+    .flow-line { stroke-dasharray: 6 4; animation: flowAnimation 22s linear infinite; }
+    @keyframes flowAnimation { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+    .container-box { transition: transform 0.2s ease; cursor: default; }
+    .container-box:hover { transform: translateY(-2px); }
 
-    .title {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--navy-900);
-      letter-spacing: -0.5px;
-    }
-
-    .subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      font-weight: 400;
-    }
-
-    /* Seção do Diagrama SVG */
-    .diagram-container {
-      width: 100%;
-      max-width: 1040px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 10px 0 20px;
-    }
-
-    svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      user-select: none;
-    }
-
-    /* Tipografia e Estilos SVG */
-    .chevron-title {
-      font-family: var(--font-family);
-      font-size: 14px;
-      font-weight: 800;
-      fill: #0f172a;
-      text-anchor: middle;
-      letter-spacing: -0.2px;
-    }
-
-    .chevron-tech {
-      font-family: var(--font-family);
-      font-size: 12px;
-      font-weight: 700;
-      text-anchor: middle;
-      letter-spacing: 0.2px;
-    }
-
-    .chevron-type {
-      font-family: var(--font-family);
-      font-size: 9.5px;
-      font-weight: 600;
-      fill: #64748b;
-      text-anchor: middle;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-
-    .edge-label-text {
-      font-family: var(--font-family);
-      font-size: 11px;
-      font-weight: 700;
-      fill: #334155;
-      text-anchor: middle;
-      dominant-baseline: middle;
-    }
-
-    .flow-line {
-      stroke-dasharray: 6 4;
-      animation: flowAnimation 20s linear infinite;
-    }
-
-    @keyframes flowAnimation {
-      from { stroke-dashoffset: 200; }
-      to { stroke-dashoffset: 0; }
-    }
-
-    .chevron-group {
-      transition: transform 0.2s ease, filter 0.2s ease;
-      cursor: default;
-    }
-
-    .chevron-group:hover {
-      transform: translateY(-2px);
-      filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.08));
-    }
-
-    /* Legenda Inferior (4 Cards em Grid) */
     .legend-grid {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-top: 10px;
+      gap: 14px;
+      margin-top: 6px;
     }
-
     .legend-card {
       background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 14px;
-      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .legend-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.05);
-    }
-
     .legend-card::before {
       content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 4px;
     }
-
-    .legend-card.c-react::before { background: var(--c-react); }
-    .legend-card.c-fastapi::before { background: var(--c-fastapi); }
-    .legend-card.c-postgres::before { background: var(--c-postgres); }
-    .legend-card.c-redis::before { background: var(--c-redis); }
-
-    .card-header-tag {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-type {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-    }
-
-    .card-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .c-react .card-badge { background: var(--c-react-bg); color: var(--c-react); border: 1px solid var(--c-react-border); }
-    .c-fastapi .card-badge { background: var(--c-fastapi-bg); color: var(--c-fastapi); border: 1px solid var(--c-fastapi-border); }
-    .c-postgres .card-badge { background: var(--c-postgres-bg); color: var(--c-postgres); border: 1px solid var(--c-postgres-border); }
-    .c-redis .card-badge { background: var(--c-redis-bg); color: var(--c-redis); border: 1px solid var(--c-redis-border); }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--navy-900);
-      margin-top: 2px;
-    }
-
-    .card-tech {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--navy-700);
-    }
-
-    .card-desc {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.4;
-      margin-top: 2px;
-    }
-
-    /* Rodapé Informativo */
+    .c-web::before { background: var(--c-web); }
+    .c-api::before { background: var(--c-api); }
+    .c-silo::before { background: var(--c-silo); }
+    .c-worker::before { background: var(--c-worker); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-type { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-500); }
+    .card-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .c-web .card-badge { background: var(--c-web-bg); color: var(--c-web); border: 1px solid var(--c-web-bd); }
+    .c-api .card-badge { background: var(--c-api-bg); color: var(--c-api); border: 1px solid var(--c-api-bd); }
+    .c-silo .card-badge { background: var(--c-silo-bg); color: var(--c-silo); border: 1px solid var(--c-silo-bd); }
+    .c-worker .card-badge { background: var(--c-worker-bg); color: var(--c-worker); border: 1px solid var(--c-worker-bd); }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--ink-900); margin-top: 2px; }
+    .card-tech { font-size: 12px; font-weight: 600; color: var(--ink-700); }
+    .card-desc { font-size: 11.5px; color: var(--ink-500); line-height: 1.45; }
     .footer {
       width: 100%;
-      border-top: 1px solid #f1f5f9;
-      margin-top: 22px;
+      border-top: 1px solid #f3f4f6;
+      margin-top: 20px;
       padding-top: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-500);
     }
-
-    .footer-note {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .footer-dot {
-      width: 8px;
-      height: 8px;
-      background: #10b981;
-      border-radius: 50%;
-    }
+    .footer-note { display: flex; align-items: center; gap: 7px; }
+    .footer-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; }
   </style>
 </head>
 <body>
-
   <main class="slide-card">
-    <!-- Cabeçalho -->
     <header class="header">
-      <div class="badge-c4">Modelo C4 • Nível 2</div>
-      <h1 class="title">Diagrama de Containers</h1>
-      <p class="subtitle">Mapeamento de unidades executáveis, tecnologias e fluxos de comunicação</p>
+      <div class="badge-c4">Modelo C4 • Nível 2 — Containers (Revisão Final Etapa 4 · ADRs 001–007)</div>
+      <h1 class="title">HardTrack Solutions — Diagrama de Containers</h1>
+      <p class="subtitle">Arquitetura executável real: Interface Nativa Zero-Build (Vanilla JS), API FastAPI + HMAC-SHA256, Silos JSON (TinyDB) e Worker Python</p>
     </header>
 
-    <!-- Diagrama em Chevrons com Setas Curvas -->
     <section class="diagram-container">
-      <svg viewBox="0 0 1020 420" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 1040 430" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <!-- Filtros de Sombra Suave -->
           <filter id="shadowPill" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08" />
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#111827" flood-opacity="0.06" />
           </filter>
-          <filter id="shadowBlock" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.06" />
+          <filter id="shadowCard" x="-10%" y="-10%" width="120%" height="125%">
+            <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#111827" flood-opacity="0.06" />
           </filter>
-
-          <!-- Gradientes Suaves em Tons Pastéis para os Chevrons -->
-          <linearGradient id="gradReact" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="100%" stop-color="#f0f9ff" />
-          </linearGradient>
-
-          <linearGradient id="gradFastAPI" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="100%" stop-color="#f0fdfa" />
-          </linearGradient>
-
-          <linearGradient id="gradPostgres" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="100%" stop-color="#eef2ff" />
-          </linearGradient>
-
-          <linearGradient id="gradRedis" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="100%" stop-color="#fff1f2" />
-          </linearGradient>
-
-          <!-- Marcadores de Ponta de Seta -->
-          <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+          <marker id="arr-web" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#3b5bdb" />
           </marker>
-          <marker id="arrow-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0d9488" />
+          <marker id="arr-silo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#6d28d9" />
           </marker>
-          <marker id="arrow-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4f46e5" />
+          <marker id="arr-worker" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#b45309" />
           </marker>
-          <marker id="arrow-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e11d48" />
+          <marker id="arr-ext" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0369a1" />
           </marker>
         </defs>
 
-        <!-- ======================================================== -->
-        <!-- INTERAÇÕES / SETAS CURVAS                                -->
-        <!-- ======================================================== -->
+        <!-- Fronteira Docker Compose / Host Linux -->
+        <rect x="20" y="66" width="1000" height="252" rx="22" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="7 5" />
+        <text x="42" y="92" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#6b7280" letter-spacing="0.6">FRONTEIRA HARDTRACK SAAS (DOCKER COMPOSE / VPS 1 GB RAM · SEM NODE / SEM POSTGRES / SEM REDIS)</text>
 
-        <!-- 1. Seta Bloco 1 (React) -> Bloco 2 (FastAPI) | "Requisições" -->
-        <g>
-          <path d="M 160 162 C 160 102, 360 102, 360 160" fill="none" stroke="#bae6fd" stroke-width="2.5" />
-          <path d="M 160 162 C 160 102, 360 102, 360 158" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-blue)" class="flow-line" />
-          <g filter="url(#shadowPill)">
-            <rect x="206" y="90" width="108" height="26" rx="13" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2" />
-            <text x="260" y="103" class="edge-label-text" fill="#0369a1">Requisições</text>
-          </g>
+        <!-- 1. Seta Web UI -> API Gateway -->
+        <path d="M 145 142 C 145 96, 375 96, 375 140" fill="none" stroke="#c7d2fe" stroke-width="2.5" />
+        <path d="M 145 142 C 145 96, 375 96, 375 138" fill="none" stroke="#3b5bdb" stroke-width="2" marker-end="url(#arr-web)" class="flow-line" />
+        <g filter="url(#shadowPill)">
+          <rect x="178" y="88" width="166" height="24" rx="12" fill="#ffffff" stroke="#c7d2fe" />
+          <text x="261" y="100" class="edge-label" fill="#3730a3">REST/JSON + Bearer HMAC</text>
         </g>
 
-        <!-- 2. Seta Bloco 2 (FastAPI) -> Bloco 3 (PostgreSQL) | "Escrita/Leitura de Dados" -->
-        <g>
-          <path d="M 400 162 C 400 102, 595 102, 595 160" fill="none" stroke="#c7d2fe" stroke-width="2.5" />
-          <path d="M 400 162 C 400 102, 595 102, 595 158" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-purple)" class="flow-line" />
-          <g filter="url(#shadowPill)">
-            <rect x="408" y="90" width="180" height="26" rx="13" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2" />
-            <text x="498" y="103" class="edge-label-text" fill="#3730a3">Escrita/Leitura de Dados</text>
-          </g>
+        <!-- 2. Seta API Gateway <-> Silos JSON -->
+        <path d="M 410 142 C 410 96, 635 96, 635 140" fill="none" stroke="#ddd6fe" stroke-width="2.5" />
+        <path d="M 410 142 C 410 96, 635 96, 635 138" fill="none" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr-silo)" class="flow-line" />
+        <g filter="url(#shadowPill)">
+          <rect x="444" y="88" width="160" height="24" rx="12" fill="#ffffff" stroke="#ddd6fe" />
+          <text x="524" y="100" class="edge-label" fill="#5b21b6">Leitura/Escrita (flock)</text>
         </g>
 
-        <!-- 3. Seta Bloco 2 (FastAPI) -> Bloco 4 (Redis) | "Enfileira jobs/Tarefas" (Arco Superior Alto) -->
-        <g>
-          <path d="M 425 162 C 425 24, 825 24, 825 160" fill="none" stroke="#fecdd3" stroke-width="2.5" />
-          <path d="M 425 162 C 425 24, 825 24, 825 158" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-rose)" class="flow-line" />
-          <g filter="url(#shadowPill)">
-            <rect x="542" y="14" width="166" height="26" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2" />
-            <text x="625" y="27" class="edge-label-text" fill="#9f1239">Enfileira jobs/Tarefas</text>
-          </g>
+        <!-- 3. Seta Worker <-> Silos JSON -->
+        <path d="M 880 142 C 880 96, 665 96, 665 140" fill="none" stroke="#fde68a" stroke-width="2.5" />
+        <path d="M 880 142 C 880 96, 665 96, 665 138" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arr-worker)" class="flow-line" />
+        <g filter="url(#shadowPill)">
+          <rect x="692" y="88" width="166" height="24" rx="12" fill="#ffffff" stroke="#fde68a" />
+          <text x="775" y="100" class="edge-label" fill="#92400e">Lê Metas / Grava Histórico</text>
         </g>
 
-        <!-- 4. Seta Retornando: Bloco 4 (Redis) -> Bloco 2 (FastAPI) | "Coleta resultados" (Arco Inferior) -->
-        <g>
-          <path d="M 825 258 C 825 356, 380 356, 380 262" fill="none" stroke="#99f6e4" stroke-width="2.5" />
-          <path d="M 825 258 C 825 356, 380 356, 380 264" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-teal)" class="flow-line" />
-          <g filter="url(#shadowPill)">
-            <rect x="532" y="342" width="140" height="26" rx="13" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2" />
-            <text x="602" y="355" class="edge-label-text" fill="#115e59">Coleta resultados</text>
-          </g>
+        <!-- 4. Seta Worker -> Externos (E-commerces + Telegram) -->
+        <line x1="890" y1="268" x2="890" y2="342" stroke="#bae6fd" stroke-width="2.5" />
+        <line x1="890" y1="268" x2="890" y2="340" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-ext)" class="flow-line" />
+        <g filter="url(#shadowPill)">
+          <rect x="782" y="295" width="216" height="24" rx="12" fill="#ffffff" stroke="#bae6fd" />
+          <text x="890" y="307" class="edge-label" fill="#0369a1">HTTPS Scraping &amp; Telegram Push</text>
         </g>
 
-        <!-- ======================================================== -->
-        <!-- FLUXO PRINCIPAL: 4 BLOCOS EM FORMATO CHEVRON             -->
-        <!-- ======================================================== -->
-
-        <!-- BLOCO 1: INTERFACE / APP (REACT) -->
-        <g class="chevron-group" filter="url(#shadowBlock)">
-          <path d="M 52 165 L 222 165 L 248 210 L 222 255 L 52 255 A 10 10 0 0 1 42 245 L 42 175 A 10 10 0 0 1 52 165 Z"
-                fill="url(#gradReact)" stroke="#38bdf8" stroke-width="2" />
-          
-          <!-- Ícone React / Web -->
-          <g transform="translate(133, 172)">
-            <ellipse cx="12" cy="10" rx="9" ry="4" fill="none" stroke="#0284c7" stroke-width="1.4" transform="rotate(30 12 10)" />
-            <ellipse cx="12" cy="10" rx="9" ry="4" fill="none" stroke="#0284c7" stroke-width="1.4" transform="rotate(90 12 10)" />
-            <ellipse cx="12" cy="10" rx="9" ry="4" fill="none" stroke="#0284c7" stroke-width="1.4" transform="rotate(150 12 10)" />
-            <circle cx="12" cy="10" r="2" fill="#0284c7" />
-          </g>
-
-          <text x="145" y="206" class="chevron-title">Interface / App</text>
-          <text x="145" y="224" class="chevron-tech" fill="#0284c7">(React)</text>
-          <text x="145" y="240" class="chevron-type">Single Page App</text>
+        <!-- 5. Seta API serve SPA -->
+        <path d="M 380 268 C 380 306, 145 306, 145 270" fill="none" stroke="#99f6e4" stroke-width="2.2" />
+        <path d="M 380 268 C 380 306, 145 306, 145 272" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-web)" class="flow-line" />
+        <g filter="url(#shadowPill)">
+          <rect x="190" y="294" width="148" height="22" rx="11" fill="#ffffff" stroke="#99f6e4" />
+          <text x="264" y="305" class="edge-label" fill="#0f766e">Serve /app e /static</text>
         </g>
 
-        <!-- BLOCO 2: API / BACKEND (FASTAPI / PYTHON) -->
-        <g class="chevron-group" filter="url(#shadowBlock)">
-          <path d="M 268 165 L 438 165 L 464 210 L 438 255 L 268 255 L 294 210 Z"
-                fill="url(#gradFastAPI)" stroke="#2dd4bf" stroke-width="2" />
-          
-          <!-- Ícone API / Backend -->
-          <g transform="translate(366, 172)">
-            <rect x="3" y="3" width="18" height="14" rx="3" fill="none" stroke="#0d9488" stroke-width="1.6" />
-            <circle cx="7" cy="8" r="1" fill="#0d9488" />
-            <circle cx="7" cy="12" r="1" fill="#0d9488" />
-            <line x1="12" y1="8" x2="17" y2="8" stroke="#0d9488" stroke-width="1.4" stroke-linecap="round" />
-            <line x1="12" y1="12" x2="17" y2="12" stroke="#0d9488" stroke-width="1.4" stroke-linecap="round" />
-          </g>
-
-          <text x="380" y="206" class="chevron-title">API / Backend</text>
-          <text x="380" y="224" class="chevron-tech" fill="#0d9488">(Python / FastAPI)</text>
-          <text x="380" y="240" class="chevron-type">REST API Gateway</text>
+        <!-- BLOCO 1: INTERFACE WEB NATIVA (VANILLA JS) -->
+        <g class="container-box" filter="url(#shadowCard)">
+          <rect x="44" y="144" width="212" height="122" rx="18" fill="#ffffff" stroke="#3b5bdb" stroke-width="2" />
+          <rect x="44" y="144" width="212" height="6" rx="3" fill="#3b5bdb" />
+          <text x="150" y="176" class="box-type" fill="#3b5bdb">SPA Zero-Build · ADR 007</text>
+          <text x="150" y="200" class="box-title">Interface Web Nativa</text>
+          <text x="150" y="220" class="box-tech" fill="#3b5bdb">HTML5 / CSS3 / Vanilla JS</text>
+          <text x="150" y="242" class="box-type">B2C · B2B · Lab Segurança</text>
         </g>
 
-        <!-- BLOCO 3: BANCO DE DADOS (POSTGRESQL) -->
-        <g class="chevron-group" filter="url(#shadowBlock)">
-          <path d="M 484 165 L 654 165 L 680 210 L 654 255 L 484 255 L 510 210 Z"
-                fill="url(#gradPostgres)" stroke="#818cf8" stroke-width="2" />
-          
-          <!-- Ícone Database -->
-          <g transform="translate(585, 172)">
-            <ellipse cx="10" cy="5" rx="8" ry="3" fill="none" stroke="#4f46e5" stroke-width="1.5" />
-            <path d="M2 5v5c0 1.6 3.6 3 8 3s8-1.4 8-3V5" fill="none" stroke="#4f46e5" stroke-width="1.5" />
-            <path d="M2 10v5c0 1.6 3.6 3 8 3s8-1.4 8-3V10" fill="none" stroke="#4f46e5" stroke-width="1.5" />
-          </g>
-
-          <text x="595" y="206" class="chevron-title">Banco de Dados</text>
-          <text x="595" y="224" class="chevron-tech" fill="#4f46e5">(PostgreSQL)</text>
-          <text x="595" y="240" class="chevron-type">Database Relacional</text>
+        <!-- BLOCO 2: API REST GATEWAY (FASTAPI + HMAC) -->
+        <g class="container-box" filter="url(#shadowCard)">
+          <rect x="288" y="144" width="212" height="122" rx="18" fill="#ffffff" stroke="#0f766e" stroke-width="2" />
+          <rect x="288" y="144" width="212" height="6" rx="3" fill="#0f766e" />
+          <text x="394" y="176" class="box-type" fill="#0f766e">Serviço 01 · ADR 005 / 007</text>
+          <text x="394" y="200" class="box-title">API REST Gateway</text>
+          <text x="394" y="220" class="box-tech" fill="#0f766e">Python / FastAPI + HMAC</text>
+          <text x="394" y="242" class="box-type">Fail-Closed · SSRF · LGPD</text>
         </g>
 
-        <!-- BLOCO 4: WORKER / FILA (REDIS) -->
-        <g class="chevron-group" filter="url(#shadowBlock)">
-          <path d="M 700 165 L 870 165 A 10 10 0 0 1 880 175 L 880 245 A 10 10 0 0 1 870 255 L 700 255 L 726 210 Z"
-                fill="url(#gradRedis)" stroke="#fb7185" stroke-width="2" />
-          
-          <!-- Ícone Fila / Worker -->
-          <g transform="translate(798, 172)">
-            <path d="M4 6L12 2L20 6L12 10L4 6Z" fill="none" stroke="#e11d48" stroke-width="1.5" />
-            <path d="M4 11L12 15L20 11" fill="none" stroke="#e11d48" stroke-width="1.5" />
-            <path d="M4 16L12 20L20 16" fill="none" stroke="#e11d48" stroke-width="1.5" />
-          </g>
+        <!-- BLOCO 3: SILOS FÍSICOS JSON (TINYDB) -->
+        <g class="container-box" filter="url(#shadowCard)">
+          <rect x="532" y="144" width="212" height="122" rx="18" fill="#ffffff" stroke="#6d28d9" stroke-width="2" />
+          <rect x="532" y="144" width="212" height="6" rx="3" fill="#6d28d9" />
+          <text x="638" y="176" class="box-type" fill="#6d28d9">Persistência · ADR 001</text>
+          <text x="638" y="200" class="box-title">Silos Físicos JSON</text>
+          <text x="638" y="220" class="box-tech" fill="#6d28d9">TinyDB · tenant_&lt;id&gt;.json</text>
+          <text x="638" y="242" class="box-type">chmod 0o600 · RLock+flock</text>
+        </g>
 
-          <text x="806" y="206" class="chevron-title">Worker / Fila</text>
-          <text x="806" y="224" class="chevron-tech" fill="#e11d48">(Redis)</text>
-          <text x="806" y="240" class="chevron-type">Mensageria & Cache</text>
+        <!-- BLOCO 4: WORKER AUTÔNOMO -->
+        <g class="container-box" filter="url(#shadowCard)">
+          <rect x="776" y="144" width="220" height="122" rx="18" fill="#ffffff" stroke="#b45309" stroke-width="2" />
+          <rect x="776" y="144" width="220" height="6" rx="3" fill="#b45309" />
+          <text x="886" y="176" class="box-type" fill="#b45309">Serviço 02 · ADR 004 / 006</text>
+          <text x="886" y="200" class="box-title">Worker de Scraping</text>
+          <text x="886" y="220" class="box-tech" fill="#b45309">Python / BeautifulSoup4</text>
+          <text x="886" y="242" class="box-type">Timeout 5s · 3x Backoff · 90d</text>
+        </g>
+
+        <!-- SISTEMAS EXTERNOS (ABAIXO DO WORKER) -->
+        <g filter="url(#shadowCard)">
+          <rect x="680" y="344" width="340" height="66" rx="16" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.8" />
+          <text x="850" y="370" class="box-title" font-size="13">Sistemas Externos (TLS 1.3)</text>
+          <text x="850" y="391" class="box-tech" fill="#0369a1">E-commerces de Hardware + Telegram Bot API</text>
         </g>
       </svg>
     </section>
 
-    <!-- Legenda Inferior (4 Cards Informativos) -->
     <section class="legend-grid">
-      <!-- Card 1: React -->
-      <article class="legend-card c-react">
-        <div class="card-header-tag">
-          <span class="card-type">Container 01</span>
-          <span class="card-badge">SPA</span>
-        </div>
-        <h3 class="card-title">Interface / App</h3>
-        <p class="card-tech">React</p>
-        <p class="card-desc">Interface web rica que permite ao usuário interagir, visualizar dados e configurar buscas em tempo real.</p>
+      <article class="legend-card c-web">
+        <div class="card-top"><span class="card-type">Unidade 01</span><span class="card-badge">ADR 007</span></div>
+        <h3 class="card-title">Interface Web Nativa</h3>
+        <p class="card-tech">HTML5 · CSS3 · Vanilla JS</p>
+        <p class="card-desc">SPA leve zero-build servida em <code>/app</code> pelo FastAPI (sem Node/React), com painéis B2C, B2B e Laboratório de Segurança.</p>
       </article>
 
-      <!-- Card 2: FastAPI -->
-      <article class="legend-card c-fastapi">
-        <div class="card-header-tag">
-          <span class="card-type">Container 02</span>
-          <span class="card-badge">REST API</span>
-        </div>
-        <h3 class="card-title">API / Backend</h3>
-        <p class="card-tech">Python (FastAPI)</p>
-        <p class="card-desc">Núcleo da aplicação responsável pelas regras de negócio, autenticação e despacho de tarefas assíncronas.</p>
+      <article class="legend-card c-api">
+        <div class="card-top"><span class="card-type">Serviço 01</span><span class="card-badge">REST + AuthZ</span></div>
+        <h3 class="card-title">API REST Gateway</h3>
+        <p class="card-tech">Python · FastAPI · Uvicorn</p>
+        <p class="card-desc">AuthZ HMAC-SHA256 Fail-Closed, anti-SSRF, rate limit por tenant, SLO p95 = 61,51 ms, portabilidade e expurgo LGPD.</p>
       </article>
 
-      <!-- Card 3: PostgreSQL -->
-      <article class="legend-card c-postgres">
-        <div class="card-header-tag">
-          <span class="card-type">Container 03</span>
-          <span class="card-badge">Relacional</span>
-        </div>
-        <h3 class="card-title">Banco de Dados</h3>
-        <p class="card-tech">PostgreSQL</p>
-        <p class="card-desc">Armazenamento estruturado de entidades, tabelas de suporte, histórico de execuções e dados de configuração.</p>
+      <article class="legend-card c-silo">
+        <div class="card-top"><span class="card-type">Persistência</span><span class="card-badge">Silo JSON</span></div>
+        <h3 class="card-title">Silos Físicos TinyDB</h3>
+        <p class="card-tech">tenant_&lt;id&gt;.json (chmod 600)</p>
+        <p class="card-desc">Isolamento físico por cliente no sistema de arquivos com travas atômicas, custo R$ 0,00 e exclusão atômica LGPD Art. 18.</p>
       </article>
 
-      <!-- Card 4: Redis -->
-      <article class="legend-card c-redis">
-        <div class="card-header-tag">
-          <span class="card-type">Container 04</span>
-          <span class="card-badge">Queue / Cache</span>
-        </div>
-        <h3 class="card-title">Worker / Fila</h3>
-        <p class="card-tech">Redis</p>
-        <p class="card-desc">Fila de mensagens rápida para orquestração de jobs em background, tarefas agendadas e controle de estados.</p>
+      <article class="legend-card c-worker">
+        <div class="card-top"><span class="card-type">Serviço 02</span><span class="card-badge">Background</span></div>
+        <h3 class="card-title">Worker de Scraping</h3>
+        <p class="card-tech">Python · BeautifulSoup4</p>
+        <p class="card-desc">Varredura assíncrona resiliente (timeout 5s, 3 retries exponenciais, 0% crashes), retenção de 90 dias e alertas Telegram.</p>
       </article>
     </section>
 
-    <!-- Rodapé -->
     <footer class="footer">
       <div class="footer-note">
         <span class="footer-dot"></span>
-        <span>Visão de Containers • Arquitetura de Software</span>
+        <span>Arquitetura consolidada — 100% aderente ao código-fonte e ADRs 001 a 007</span>
       </div>
-      <div>Projeto SaaS • Modelo C4 (Nível 2)</div>
+      <div>HardTrack Solutions • Modelo C4 Nível 2 • Etapa 4</div>
     </footer>
   </main>
-
 </body>
 </html>

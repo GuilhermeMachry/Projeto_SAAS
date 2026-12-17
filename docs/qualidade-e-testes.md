@@ -6,18 +6,18 @@
 
 ---
 
-## 1. Visão Geral da Suíte de Testes (44 Testes Automatizados)
+## 1. Visão Geral da Suíte de Testes (47 Testes Automatizados)
 
-A suíte automatizada em [`tests/`](../tests/) cobre integralmente todas as camadas da pirâmide de testes cobradas na Etapa 3, incluindo **testes de contrato entre serviços** e **isolamento multi-vetor**:
+A suíte automatizada em [`tests/`](../tests/) cobre integralmente todas as camadas da pirâmide de testes cobradas nas Etapas 3 e 4, incluindo **testes de contrato entre serviços**, **isolamento multi-vetor**, **portabilidade/retenção LGPD** e **boot Fail-Closed**:
 
 | Camada / Tipo | Arquivo | Qtd. | O que valida |
 |---|---|---:|---|
 | **Unitários (Core & Domínio)** | [`tests/test_unit_core.py`](../tests/test_unit_core.py) | 16 | Assinatura/adulteração/expiração HMAC-SHA256, validador anti-SSRF (9 vetores), parser de preços BRL/USD, links de afiliados, cotas B2C/B2B e rate limiter por tenant. |
 | **Resiliência do Worker** | [`tests/test_worker_resilience.py`](../tests/test_worker_resilience.py) | 3 | Parsing de moeda, degradação graciosa em falhas HTTP/timeout (0% crashes) e ciclo completo com disparo de alerta e histórico. |
-| **Integração da API REST** | [`tests/test_api_service.py`](../tests/test_api_service.py) | 5 | Healthcheck, interface web `/app`, onboarding + `/auth/token`, CRUD + `PATCH` + `POST /scan`, cota B2C (5 URLs → `403`) e expurgo LGPD (`DELETE`). |
+| **Integração da API REST & LGPD** | [`tests/test_api_service.py`](../tests/test_api_service.py) | 7 | Healthcheck, interface web `/app`, onboarding + `/auth/token`, CRUD + `PATCH` + `POST /scan`, cota B2C (5 URLs → `403`), portabilidade integral LGPD (`GET /export` + bloqueio cross-tenant `403`), retenção > 90 dias e expurgo LGPD (`DELETE`). |
 | **Contrato entre Serviços** *(Degrau Alto)* | [`tests/test_service_contract.py`](../tests/test_service_contract.py) | 1 | Contrato estrutural ponta a ponta **API REST → Silo JSON → Worker → Silo JSON → API REST**, garantindo compatibilidade de schema nas tabelas `profile`, `targets`, `history` e `alerts`. |
 | **Isolamento Multi-Vetor de Tenant** *(Etapa 3.2)* | [`tests/test_tenant_isolation.py`](../tests/test_tenant_isolation.py) | 8 | 9 vetores de vazamento cobertos: silos físicos + `chmod 600`, leitura cruzada no storage, IDOR na API (`403` em todas as rotas), busca de `target_id` alheio (`404`), Header Spoofing `X-Tenant-ID` (`403`), Path Traversal (8 payloads), isolamento de notificações no Worker, expurgo LGPD atômico e Noisy Neighbor (`429` vs `200`). |
-| **Segurança & Hardening** *(Etapa 3.5)* | [`tests/test_security_authz.py`](../tests/test_security_authz.py) | 11 | Rotas sem token (`401`), tokens adulterados/expirados (`401`), Tenant Hijacking (`409`), proteção de enumeração `GET /tenants` (`401/403`), bloqueio SSRF na API (6 payloads → `422`), CORS e headers de segurança. |
+| **Segurança & Hardening** *(Etapa 3.5 + E4)* | [`tests/test_security_authz.py`](../tests/test_security_authz.py) | 12 | Rotas sem token (`401`), tokens adulterados/expirados (`401`), Tenant Hijacking (`409`), proteção de enumeração `GET /tenants` (`401/403`), boot Fail-Closed sem `HARDTRACK_SECRET_KEY` (`RuntimeError`), bloqueio SSRF na API (6 payloads → `422`), CORS e headers de segurança. |
 
 ---
 

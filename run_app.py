@@ -7,11 +7,47 @@ Uso:
 """
 
 import argparse
+import os
+import secrets
 import threading
 import time
 import webbrowser
+from pathlib import Path
 
 import uvicorn
+
+
+def load_dotenv_if_present() -> None:
+    """Carrega variáveis de um arquivo `.env` local (sem dependências externas)."""
+    env_file = Path(__file__).resolve().parent / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        key, value = stripped.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def ensure_demo_secrets() -> bool:
+    """Garante chave HMAC-SHA256 em sessão local do run_app.py (gera chave efêmera se não houver .env).
+
+    Nota: A API em `src.api.main:app` opera estritamente em modo Fail-Closed (recusa subir sem
+    `HARDTRACK_SECRET_KEY`). O wrapper `run_app.py` facilita a demonstração local gerando uma chave
+    criptograficamente aleatória em memória (`secrets.token_urlsafe(48)`) quando nenhuma foi informada.
+    """
+    load_dotenv_if_present()
+    generated = False
+    if not os.getenv("HARDTRACK_SECRET_KEY", "").strip():
+        os.environ["HARDTRACK_SECRET_KEY"] = secrets.token_urlsafe(48)
+        generated = True
+    if not os.getenv("HARDTRACK_ADMIN_KEY", "").strip():
+        os.environ["HARDTRACK_ADMIN_KEY"] = secrets.token_urlsafe(24)
+    return generated
+
+
+_EPHEMERAL_KEY_GENERATED = ensure_demo_secrets()
 
 from src.core.models import MonitorTargetCreate, TenantCreate, TenantType
 from src.core.storage import TenantStorageManager
@@ -103,6 +139,10 @@ def main() -> None:
     print(f"  Interface Interativa: {url}")
     print(f"  Swagger / OpenAPI:    http://{args.host}:{args.port}/docs")
     print("  Perfis Prontos:       Tenant A (B2C Gamer) & Tenant B (B2B Oficina)")
+    if _EPHEMERAL_KEY_GENERATED:
+        print("  Segurança HMAC:       Chave efêmera CSPRNG gerada em memória (modo demo)")
+    else:
+        print("  Segurança HMAC:       Chave carregada de HARDTRACK_SECRET_KEY (.env/env)")
     print("=" * 72)
 
     if not args.no_browser:

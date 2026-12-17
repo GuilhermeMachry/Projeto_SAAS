@@ -116,3 +116,15 @@ class ScanResultResponse(BaseModel):
     falhas: int
     duracao_segundos: float
     novos_alertas: List[AlertLog] = Field(default_factory=list)
+
+
+class TenantExportResponse(BaseModel):
+    """Pacote completo de portabilidade de dados do titular (LGPD Art. 18, V)."""
+
+    exported_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    lgpd_reference: str = "Lei nº 13.709/2018 — Art. 18, V (Direito à Portabilidade)"
+    profile: TenantResponse
+    silo_info: SiloInfoResponse
+    targets: List[MonitorTargetResponse] = Field(default_factory=list)
+    history: List[PriceRecord] = Field(default_factory=list)
+    alerts: List[AlertLog] = Field(default_factory=list)

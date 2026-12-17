@@ -42,7 +42,7 @@ def require_tenant_access(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    payload = verify_tenant_token(token, secret_key=core_config.HARDTRACK_SECRET_KEY)
+    payload = verify_tenant_token(token, secret_key=core_config.get_hmac_secret_key())
     if not payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -89,12 +89,18 @@ def require_admin_key(
     x_admin_key: Optional[str] = Header(default=None, alias="X-Admin-Key"),
 ) -> bool:
     """Protege operações administrativas globais contra enumeração não autorizada de tenants."""
+    configured_admin_key = core_config.get_admin_key()
+    if not configured_admin_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Operação administrativa desabilitada: variável HARDTRACK_ADMIN_KEY não configurada.",
+        )
     if not x_admin_key:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credencial administrativa ausente (header X-Admin-Key obrigatório).",
         )
-    if not hmac.compare_digest(x_admin_key.strip(), core_config.HARDTRACK_ADMIN_KEY):
+    if not hmac.compare_digest(x_admin_key.strip(), configured_admin_key):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Credencial administrativa inválida.",

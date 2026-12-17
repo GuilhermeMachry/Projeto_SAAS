@@ -1,10 +1,9 @@
-# Declaração de Uso de Inteligência Artificial (Etapa 2)
+# Declaração de Uso de Inteligência Artificial (Etapas 2, 3 e 4)
 
 **Disciplina:** Arquitetura de Software SAAS (8512) · EC7 · SETREM  
 **Docente:** Prof. Jonas Pacheco  
 **Aluno:** Guilherme Machry  
-**Entrega:** Etapa 2 — Núcleo Multi-Tenant  
-**Data:** Outubro / 2026  
+**Entregas:** Etapa 2 (Out/2026) · Etapa 3 (Nov/2026) · Etapa 4 (Dez/2026)  
 
 ---
 
@@ -28,3 +27,15 @@ Em conformidade com as diretrizes do Guia do Projeto Integrador (seção 3 — *
 | **SLO e Testes de Carga k6 (`docs/slo.md`, `tests/load/carga.js`, `docs/carga-enc14.md`)** | Google DeepMind / Antigravity | Estruturação dos scripts k6 com thresholds coerentes ao modelo da Ficha do Encontro 16 e cenário de estresse para descoberta de gargalo. | • **Aceito:** Cenário de pico multi-tenant (20 VUs = 15 B2C + 5 B2B) e teste de estresse focado em contenção de lock de um único silo B2B.<br>• **Corrigido:** Todos os números de latência e taxa de erro do relatório foram obtidos a partir da execução real do `grafana/k6` contra a API local (nenhum dado simulado). |
 | **Suíte Ampliada & Contrato (`tests/test_service_contract.py`, `tests/test_security_authz.py`)** | Google DeepMind / Antigravity | Elaboração dos testes de contrato API ↔ Silo ↔ Worker e cobertura multi-vetor de vazamento (9 vetores). | • **Aceito:** Testes de header spoofing (`X-Tenant-ID`), Noisy Neighbor (`429` vs `200`) e auditoria automática de segurança no CI.<br>• **Corrigido:** Isolamento do estado global do rate limiter via fixture `autouse` no `conftest.py` para evitar interferência entre testes. |
 | **Interface Web Nativa (`src/web/`, `run_app.py`)** | Google DeepMind / Antigravity | Criação de interface interativa zero-build servida diretamente pelo FastAPI para visualização dos perfis B2C e B2B e laboratório de segurança ao vivo. | • **Aceito:** SPA em HTML/CSS/JS puro servido pelo FastAPI (sem dependência de Node/npm) com autenticação real via `/auth/token`, gráficos SVG e botões de ataque real (IDOR/SSRF/Path Traversal). |
+
+---
+
+## Etapa 4 — Produto Integrado, Defesa de Custo, Consolidação C4/ADRs e Redesign UI/UX (Dezembro / 2026)
+
+| Artefato / Componente | Ferramenta de IA | Para quê foi usada | Como foi usada e o que foi aceito, rejeitado ou corrigido |
+| :--- | :--- | :--- | :--- |
+| **Memória de Cálculo de Custo por Tenant (`docs/custo-por-tenant.md`)** | Google DeepMind / Antigravity | Pesquisa de cotações cloud atualizadas (DigitalOcean, AWS `sa-east-1`/Lightsail, Hetzner, PTAX BCB dez/2026) e estruturação da decomposição de custos + unit economics. | • **Aceito:** Decomposição linha a linha em R$ e USD com IOF explícito, rateio ponderado B2C (`R$ 0,30`) vs. B2B (`R$ 3,40`) e análise qualitativa da 3ª alternativa (lock-in, reajustes Hetzner 2026 e geo-blocking).<br>• **Corrigido:** Conferidos todos os cálculos aritméticos para fechamento exato do rateio com o total mensal (`R$ 46,13`) e alinhamento com os 50 tenants do ADR 001. |
+| **ADR 007 e Revisão dos Diagramas C4 (`docs/adr/007-*.md`, `docs/c4/`)** | Google DeepMind / Antigravity | Atualização dos diagramas C4 (Níveis 1, 2 e 3) e formalização do ADR 007 para eliminar divergências apontadas na revisão pré-E4 (React/PostgreSQL/Redis antigos vs. Vanilla JS/TinyDB/HMAC reais). | • **Aceito:** Formalização do ADR 007 seguindo o template de 4 seções com métricas e custos, e reconstrução do SVG Nível 2 refletindo fielmente os 4 blocos reais.<br>• **Corrigido:** Verificadas todas as referências cruzadas com LGPD, SLO e testes. |
+| **Hardening Fail-Closed e LGPD Art. 18, V (`src/core/config.py`, `src/core/storage.py`, `src/api/`)** | Google DeepMind / Antigravity | Remoção do fallback inseguro de `HARDTRACK_SECRET_KEY`, implementação de portabilidade `GET /tenants/{id}/export` e retenção de 90 dias. | • **Aceito:** Validação Fail-Closed no `lifespan` do FastAPI, 3 novos testes de regressão (total 47 testes) e 5ª regra em `scripts/security_audit.py`.<br>• **Corrigido:** Eliminado deadlock de `fcntl.flock` reentrante dentro de `export_tenant_data` identificado imediatamente na execução da suíte `pytest`. |
+| **Redesign UI/UX (`src/web/index.html`, `styles.css`, `app.js`)** | Google DeepMind / Antigravity | Refatoração visual completa da interface nativa para eliminar estética genérica "dark neon" e substituir emojis por ícones vetoriais SVG profissionais. | • **Aceito:** Paleta clara editorial (Indigo B2C + Forest Teal B2B + Slate neutro) com opção de modo escuro, arredondamentos harmônicos, numerais tabulares e biblioteca de ícones SVG limpos.<br>• **Rejeitado:** Uso de bibliotecas CSS/JS externas via CDN pesadas (mantido zero-build 100% autossuficiente para funcionar offline na apresentação). |
+| **Apresentação Final da Etapa 4 (`docs/apresentacao_slides.*`, `.pptx`)** | Google DeepMind / Antigravity | Estruturação dos 14 slides seguindo estritamente a minutagem da defesa (0–2, 2–5, 5–7, 7–10 min) e geração sincronizada em Markdown, HTML e PowerPoint (`.pptx`). | • **Aceito:** Roteiro enxuto com todos os números medidos (k6, 47 testes, R$ 0,92/tenant, break-even) e lições aprendidas acionáveis.<br>• **Corrigido:** Removidos excessos de texto por slide para respeitar o teto de 10 minutos + 5 minutos de arguição. |

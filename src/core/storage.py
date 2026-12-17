@@ -7,12 +7,17 @@ import stat
 import threading
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional
 from tinydb import Query, TinyDB
 
-from src.core.config import B2B_MAX_TARGETS, B2C_MAX_TARGETS, STORAGE_DIR
+from src.core.config import (
+    B2B_MAX_TARGETS,
+    B2C_MAX_TARGETS,
+    HISTORY_RETENTION_DAYS,
+    STORAGE_DIR,
+)
 from src.core.models import (
     AlertLog,
     MonitorTargetCreate,
@@ -21,6 +26,7 @@ from src.core.models import (
     PriceRecord,
     SiloInfoResponse,
     TenantCreate,
+    TenantExportResponse,
     TenantResponse,
     TenantType,
 )
@@ -395,3 +401,104 @@ class TenantStorageManager:
                 records = alerts_table.all()
                 sorted_records = sorted(records, key=lambda x: x.get("timestamp", ""), reverse=True)
                 return [AlertLog(**r) for r in sorted_records[:limit]]
+
+    # -------------------------------------------------------------
+    # Portabilidade (LGPD Art. 18, V) e Retenção de Histórico (90 dias)
+    # -------------------------------------------------------------
+
+    def export_tenant_data(self, tenant_id: str) -> Optional[TenantExportResponse]:
+        """Exporta integralmente todos os dados do silo do titular (LGPD Art. 18, V)."""
+        with self._tenant_lock(tenant_id) as clean_id:
+            path = self.storage_dir / f"tenant_{clean_id}.json"
+            if not path.exists():
+                return None
+
+            st = path.stat()
+            perms = oct(stat.S_IMODE(st.st_mode))
+            with self._open_db(clean_id) as db:
+                profiles = db.table("profile").all()
+                if not profiles:
+                    return None
+                p = profiles[0]
+                tipo = TenantType(p["tipo"])
+                profile = TenantResponse(
+                    tenant_id=p["tenant_id"],
+                    nome=p["nome"],
+                    tipo=tipo,
+                    telegram_chat_id=p["telegram_chat_id"],
+                    created_at=p.get("created_at", ""),
+                )
+                targets_raw = db.table("targets").all()
+                history_raw = sorted(
+                    db.table("history").all(),
+                    key=lambda x: x.get("timestamp", ""),
+                    reverse=True,
+                )
+                alerts_raw = sorted(
+                    db.table("alerts").all(),
+                    key=lambda x: x.get("timestamp", ""),
+                    reverse=True,
+                )
+
+            plan_name = (
+                "B2B Pro (Oficina / Montadora)"
+                if tipo == TenantType.B2B_OFICINA
+                else "B2C Freemium (Consumidor Final)"
+            )
+            silo_info = SiloInfoResponse(
+                tenant_id=clean_id,
+                tipo=tipo,
+                plan_name=plan_name,
+                silo_filename=path.name,
+                size_bytes=st.st_size,
+                permissions_octal=perms,
+                targets_count=len(targets_raw),
+                targets_quota=self.get_quota_for_type(tipo),
+                history_count=len(history_raw),
+                alerts_count=len(alerts_raw),
+            )
+
+            return TenantExportResponse(
+                profile=profile,
+                silo_info=silo_info,
+                targets=[MonitorTargetResponse(**r) for r in targets_raw],
+                history=[PriceRecord(**r) for r in history_raw],
+                alerts=[AlertLog(**r) for r in alerts_raw],
+            )
+
+    def purge_expired_history(
+        self,
+        tenant_id: str,
+        retention_days: int = HISTORY_RETENTION_DAYS,
+    ) -> int:
+        """Remove registros de histórico e alertas com mais de `retention_days` dias (LGPD retenção)."""
+        if retention_days <= 0:
+            return 0
+        cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+        removed_total = 0
+
+        with self._tenant_lock(tenant_id) as clean_id:
+            path = self.storage_dir / f"tenant_{clean_id}.json"
+            if not path.exists():
+                return 0
+
+            with self._open_db(clean_id) as db:
+                for table_name in ("history", "alerts"):
+                    table = db.table(table_name)
+                    expired_doc_ids = []
+                    for doc in table.all():
+                        ts_raw = doc.get("timestamp")
+                        if not ts_raw:
+                            continue
+                        try:
+                            ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                            if ts.tzinfo is None:
+                                ts = ts.replace(tzinfo=timezone.utc)
+                            if ts < cutoff:
+                                expired_doc_ids.append(doc.doc_id)
+                        except ValueError:
+                            continue
+                    if expired_doc_ids:
+                        table.remove(doc_ids=expired_doc_ids)
+                        removed_total += len(expired_doc_ids)
+        return removed_total

@@ -53,9 +53,29 @@ def test_admin_tenant_enumeration_protected(client: TestClient, create_auth_tena
     assert client.get("/tenants").status_code == 401
     assert client.get("/tenants", headers={"X-Admin-Key": "chave-errada"}).status_code == 403
 
-    ok_res = client.get("/tenants", headers={"X-Admin-Key": core_config.HARDTRACK_ADMIN_KEY})
+    ok_res = client.get("/tenants", headers={"X-Admin-Key": core_config.get_admin_key()})
     assert ok_res.status_code == 200
     assert "t_enum" in ok_res.json()
+
+
+def test_fail_closed_refuses_startup_without_hmac_secret(monkeypatch):
+    """Achado 4 (Etapa 4 — Fail-Closed): API recusa subir se HARDTRACK_SECRET_KEY estiver ausente ou curta."""
+    from src.api.main import app
+
+    monkeypatch.delenv("HARDTRACK_SECRET_KEY", raising=False)
+    monkeypatch.setattr(core_config, "HARDTRACK_SECRET_KEY", "")
+
+    with pytest.raises(RuntimeError, match="HARDTRACK_SECRET_KEY"):
+        core_config.validate_security_config()
+
+    with pytest.raises(RuntimeError, match="HARDTRACK_SECRET_KEY"):
+        with TestClient(app):
+            pass
+
+    # Chave curta (< 16 chars) também é recusada
+    monkeypatch.setenv("HARDTRACK_SECRET_KEY", "curta123")
+    with pytest.raises(RuntimeError, match="16 caracteres"):
+        core_config.validate_security_config()
 
 
 @pytest.mark.parametrize(

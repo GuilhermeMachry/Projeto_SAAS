@@ -55,16 +55,16 @@ Para atender ao direito de eliminação e revogação do consentimento:
 
 ---
 
-## 5. Status de Implementação das Medidas Técnicas LGPD (Revisão Etapa 3)
+## 5. Status de Implementação das Medidas Técnicas LGPD (Revisão Final — Etapa 4)
 
-| Medida Técnica LGPD | Camada | Status Atual | Prazo / Evidência |
+| Medida Técnica LGPD | Camada | Status Atual | Evidência no Repositório |
 | :--- | :--- | :---: | :--- |
 | Segregação física em silo por tenant (`tenant_<id>.json`) | Armazenamento | ✅ **Implementado** | Validado em `tests/test_tenant_isolation.py` |
 | Permissões restritas POSIX (`chmod 0o600`) nos silos | Armazenamento | ✅ **Implementado** | Aplicado em `src/core/storage.py` e testado via `stat.S_IMODE` |
-| Expurgo atômico definitivo (Art. 18 — `DELETE /tenants/{id}`) | Armazenamento / API | ✅ **Implementado** | Validado em `test_lgpd_atomic_delete_isolation` e na UI (`/app`) |
-| AuthZ estrito por tenant (HMAC-SHA256) bloqueando IDOR | Aplicação / API | ✅ **Implementado** | Aplicado em `src/api/auth.py` (Etapa 3.5) |
+| Expurgo atômico definitivo (Art. 18, VI — `DELETE /tenants/{id}`) | Armazenamento / API | ✅ **Implementado** | Validado em `test_lgpd_atomic_delete_isolation` e na UI (`/app`) |
+| AuthZ estrito por tenant (HMAC-SHA256 Fail-Closed) bloqueando IDOR | Aplicação / API | ✅ **Implementado** | Aplicado em `src/api/auth.py` + boot Fail-Closed em `src/api/main.py` (ADR 007) |
 | Sanitização anti-Path Traversal + validação anti-SSRF | Aplicação / API | ✅ **Implementado** | Aplicado em `src/core/security.py` e `src/core/models.py` |
 | Execução com usuário não-root nos containers (`1000:1000`) | Host / Docker | ✅ **Implementado** | Configurado em `docker-compose.yml` |
-| Portabilidade automatizada dos dados do titular (Art. 18, V — exportação CSV/JSON completa) | API / Interface | ✅ **Implementado (Parcial B2B CSV)** / 🗓️ **Completo em 03/12/2026** | Exportação CSV ativa no painel B2B; endpoint unificado `GET /tenants/{id}/export` planejado para Etapa 4 (03/12/2026) |
-| Criptografia em repouso (*encryption-at-rest* com chave por tenant / AES-GCM) | Armazenamento | 🗓️ **Planejado** | Planejado para evolução pós-MVP / produção em nuvem (Q1/2027), após definição de KMS na Etapa 4 |
-| Política automatizada de retenção e expurgo de histórico > 90 dias | Worker / Storage | 🗓️ **Planejado** | Job de compactação/expurgo cronológico planejado para Etapa 4 (03/12/2026) |
+| Portabilidade integral dos dados do titular (Art. 18, V — `GET /tenants/{id}/export`) | API / Interface | ✅ **Implementado (Etapa 4)** | Endpoint `GET /tenants/{id}/export` (JSON completo) + CSV B2B; validado em `test_lgpd_portability_export_and_cross_tenant_block` |
+| Política automatizada de retenção e expurgo de histórico > 90 dias | Worker / Storage | ✅ **Implementado (Etapa 4)** | `purge_expired_history` em `src/core/storage.py` acionado no ciclo do Worker; validado em `test_lgpd_history_retention_90_days` |
+| Criptografia em repouso (*encryption-at-rest* com chave por tenant / AES-GCM) | Armazenamento | 🗓️ **Roadmap Pós-MVP** | Planejado para evolução comercial com KMS/disco criptografado LUKS na VPS (Q1/2027), após definição da infraestrutura cloud em `docs/custo-por-tenant.md` |

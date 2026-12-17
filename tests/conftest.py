@@ -1,10 +1,15 @@
 """Configurações e fixtures para a suíte de testes com isolamento de diretório temporário."""
 
+import os
 import shutil
 import tempfile
 from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
+
+# Define chaves explícitas de teste antes de inicializar a aplicação (política Fail-Closed)
+os.environ.setdefault("HARDTRACK_SECRET_KEY", "test-suite-hmac-secret-key-at-least-32-chars")
+os.environ.setdefault("HARDTRACK_ADMIN_KEY", "test-suite-admin-key-explicit")
 
 from src.core.security import tenant_rate_limiter
 from src.core.storage import TenantStorageManager

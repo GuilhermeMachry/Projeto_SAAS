@@ -53,10 +53,19 @@ Durante a revisão de segurança da entrega da Etapa 2 para a Etapa 3, **três v
 - **Correção implementada:** Substituição por lista explícita `CORS_ALLOWED_ORIGINS` (via variável de ambiente) com `allow_credentials=False` e adição de middleware de headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`).
 - **Demonstração automatizada:** `test_security_headers_and_cors_hardening` em [`tests/test_security_authz.py`](../tests/test_security_authz.py) e verificação estática em [`scripts/security_audit.py`](../scripts/security_audit.py).
 
+### Achado #4 (Alto — Hardening Etapa 4 / Fail-Closed) — Chave HMAC com Valor Padrão de Desenvolvimento
+- **Onde estava:** [`src/core/config.py`](../src/core/config.py) linhas 19–22 (versão Etapa 3 — apontado na revisão docente pré-E4).
+- **Descrição do risco:** Se o operador esquecesse de configurar `HARDTRACK_SECRET_KEY` em produção ou Docker, a API subia silenciosamente usando o segredo padrão público `"dev-only-hardtrack-hmac-secret-change-in-production"`, permitindo que qualquer atacante que lesse o código-fonte forjasse tokens Bearer válidos para qualquer tenant.
+- **Correção implementada (Postura Fail-Closed):**
+  1. Removido completamente o valor padrão hardcoded em [`src/core/config.py`](../src/core/config.py); criada a função `validate_security_config()` exigindo `HARDTRACK_SECRET_KEY` explícita com no mínimo 16 caracteres.
+  2. Conectado ao `lifespan` da API em [`src/api/main.py`](../src/api/main.py): a aplicação **recusa subir** (`RuntimeError`) quando a variável está ausente ou curta.
+  3. `docker-compose.yml` atualizado com `${HARDTRACK_SECRET_KEY:?...}` obrigatório; `run_app.py` (atalho local de demo) gera chave efêmera CSPRNG (`secrets.token_urlsafe(48)`) apenas em memória quando executado sem `.env`.
+- **Demonstração automatizada:** `test_fail_closed_refuses_startup_without_hmac_secret` em [`tests/test_security_authz.py`](../tests/test_security_authz.py), 5ª checagem em [`scripts/security_audit.py`](../scripts/security_audit.py) e validação dedicada no estágio 6 do pipeline CI [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+
 ---
 
 ## 3. Auditoria de Dependências (`requirements.txt`)
 
 - Todas as 28 bibliotecas em [`requirements.txt`](../requirements.txt) estão com **versões fixadas (`==`)** para builds reprodutíveis no CI e no Docker (`fastapi==0.143.0`, `pydantic==2.14.0`, `uvicorn==0.54.0`, `requests==2.34.2`, `urllib3==2.8.0`, `beautifulsoup4==4.15.0`, `tinydb==4.9.0`, `pytest==9.1.1`).
-- Autenticação HMAC-SHA256, validação anti-SSRF (`ipaddress`/`urllib.parse`) e rate limiting foram implementados com a **biblioteca padrão do Python**, reduzindo a superfície de ataque de terceiros (0 novas dependências externas adicionadas na Etapa 3).
-- Execução da auditoria automatizada (`python scripts/security_audit.py`): **4/4 verificações aprovadas (0 pendências)**, integrada ao workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+- Autenticação HMAC-SHA256, validação anti-SSRF (`ipaddress`/`urllib.parse`) e rate limiting foram implementados com a **biblioteca padrão do Python**, reduzindo a superfície de ataque de terceiros (0 novas dependências externas adicionadas nas Etapas 3 e 4).
+- Execução da auditoria automatizada (`python scripts/security_audit.py`): **5/5 verificações aprovadas (0 pendências)**, integrada ao workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).

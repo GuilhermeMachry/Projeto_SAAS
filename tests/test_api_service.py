@@ -141,3 +141,73 @@ def test_delete_tenant_lgpd_endpoint(client: TestClient, create_auth_tenant):
     # Tentativa de busca subsequente com o mesmo token deve retornar 404 (silo inexistente)
     get_res = client.get("/tenants/t_delete", headers=headers)
     assert get_res.status_code == 404
+
+
+def test_lgpd_portability_export_and_cross_tenant_block(client: TestClient, create_auth_tenant):
+    """Valida portabilidade integral LGPD (Art. 18, V) em GET /tenants/{id}/export e bloqueio cross-tenant."""
+    _, headers_a = create_auth_tenant("titular_a", "Titular A", "B2C_ENTUSIASTA", "101010")
+    _, headers_b = create_auth_tenant("titular_b", "Titular B", "B2B_OFICINA", "202020")
+
+    client.post(
+        "/tenants/titular_a/targets",
+        headers=headers_a,
+        json={"nome_componente": "RTX 4070", "url": "mock://kabum.com.br/rtx4070?price=3500", "preco_alvo": 3600},
+    )
+    client.post("/tenants/titular_a/scan", headers=headers_a)
+
+    # Titular A consegue exportar seus próprios dados integralmente
+    exp = client.get("/tenants/titular_a/export", headers=headers_a)
+    assert exp.status_code == 200
+    payload = exp.json()
+    assert "Art. 18, V" in payload["lgpd_reference"]
+    assert payload["profile"]["tenant_id"] == "titular_a"
+    assert len(payload["targets"]) == 1
+    assert len(payload["history"]) == 1
+    assert len(payload["alerts"]) == 1
+
+    # Titular B NÃO pode exportar dados de Titular A (403 Forbidden)
+    forbidden = client.get("/tenants/titular_a/export", headers=headers_b)
+    assert forbidden.status_code == 403
+
+
+def test_lgpd_history_retention_90_days(storage):
+    """Valida política de retenção LGPD: registros com mais de 90 dias são expurgados automaticamente."""
+    from datetime import datetime, timedelta, timezone
+    from src.core.models import PriceRecord, TenantCreate, TenantType
+
+    storage.create_or_update_tenant(
+        TenantCreate(tenant_id="retencao_t", nome="Teste Retenção", tipo=TenantType.B2C_ENTUSIASTA, telegram_chat_id="999")
+    )
+    old_ts = (datetime.now(timezone.utc) - timedelta(days=120)).isoformat()
+    recent_ts = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
+
+    storage.record_price(
+        "retencao_t",
+        PriceRecord(
+            target_id="t1",
+            nome_componente="GPU Antiga",
+            url="mock://loja/gpu",
+            preco_coletado=2000.0,
+            preco_alvo=2100.0,
+            alerta_disparado=True,
+            timestamp=old_ts,
+        ),
+    )
+    storage.record_price(
+        "retencao_t",
+        PriceRecord(
+            target_id="t1",
+            nome_componente="GPU Recente",
+            url="mock://loja/gpu",
+            preco_coletado=1950.0,
+            preco_alvo=2100.0,
+            alerta_disparado=True,
+            timestamp=recent_ts,
+        ),
+    )
+
+    removed = storage.purge_expired_history("retencao_t", retention_days=90)
+    assert removed == 1
+    remaining = storage.get_history("retencao_t")
+    assert len(remaining) == 1
+    assert remaining[0].nome_componente == "GPU Recente"
